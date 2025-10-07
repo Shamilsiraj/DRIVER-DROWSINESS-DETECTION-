@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Futuristic Drowsiness Detection</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rajdhani:wght@600&display=swap" rel="stylesheet" />
+
+<!-- Face-api.js CDN -->
+<script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.9.2/dist/face-api.min.js"></script>
+
+<style>
+  /* Reset */
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+  }
+  body, html {
+    height: 100%;
+    font-family: 'Rajdhani', sans-serif;
+    background: #0f111a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #00ffcc;
+    overflow: hidden;
+  }
+
+  /* Container */
+  .container {
+    width: 900px;
+    max-width: 95vw;
+    background: #11141f;
+    border-radius: 20px;
+    box-shadow: 0 0 25px #00ffccaa, 0 0 50px #00ffcc88 inset;
+    padding: 40px;
+    display: flex;
+    gap: 30px;
+  }
+
+  /* Left panel - video + canvas */
+  .video-wrapper {
+    position: relative;
+    flex: 1 1 600px;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 0 20px #00ffcc88;
+  }
+  video, canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 15px;
+    filter: drop-shadow(0 0 8px #00ffccaa);
+  }
+  canvas {
+    position: absolute;
+    top: 0; left: 0;
+  }
+
+  /* Right panel - controls */
+  .controls {
+    flex: 0 0 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 30px;
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 2.5rem;
+    color: #00ffcc;
+    text-shadow:
+      0 0 10px #00ffccbb,
+      0 0 20px #00ffccaa;
+  }
+
+  label {
+    font-weight: 600;
+    color: #00ffcccc;
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+  }
+  input[type="text"] {
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 2px solid #00ffcc44;
+    background: #141722;
+    color: #00ffcc;
+    font-size: 1.1rem;
+    font-family: 'Rajdhani', sans-serif;
+    transition: border-color 0.3s ease;
+  }
+  input[type="text"]:focus {
+    border-color: #00ffcc;
+    outline: none;
+  }
+
+  button {
+    padding: 15px;
+    border-radius: 40px;
+    border: none;
+    background: linear-gradient(45deg, #00ffcc, #008080);
+    color: #0f111a;
+    font-weight: 700;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow:
+      0 0 15px #00ffccbb,
+      0 0 40px #00ffccaa;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+  }
+  button:hover, button:focus {
+    transform: scale(1.1);
+    box-shadow:
+      0 0 30px #00ffccee,
+      0 0 60px #00ffccdd;
+    outline: none;
+  }
+  button:active {
+    transform: scale(0.95);
+  }
+
+  /* Status message */
+  #status {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #ff0066;
+    text-shadow:
+      0 0 10px #ff0066aa,
+      0 0 20px #ff0044bb;
+    min-height: 1.4em;
+    user-select: none;
+  }
+
+  /* Drowsiness alert style */
+  #alert {
+    margin-top: 20px;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #ff0044;
+    text-shadow:
+      0 0 15px #ff0044cc,
+      0 0 30px #ff0033dd;
+    animation: pulseAlert 1.2s infinite alternate;
+    user-select: none;
+    height: 2em;
+  }
+  @keyframes pulseAlert {
+    0% {
+      text-shadow:
+        0 0 15px #ff0044cc,
+        0 0 30px #ff0033dd;
+      color: #ff0044;
+    }
+    100% {
+      text-shadow:
+        0 0 40px #ff2266ff,
+        0 0 80px #ff3366ff;
+      color: #ff2266;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .container {
+      flex-direction: column;
+      padding: 30px;
+    }
+    .video-wrapper {
+      width: 100%;
+      flex: none;
+      height: auto;
+    }
+    .controls {
+      flex: none;
+      width: 100%;
+      margin-top: 30px;
+      align-items: center;
+    }
+    input[type="text"] {
+      width: 90%;
+    }
+    button {
+      width: 90%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" role="main" aria-live="polite" aria-atomic="true">
+  <div class="video-wrapper">
+    <video id="video" autoplay muted playsinline></video>
+    <canvas id="overlay"></canvas>
+  </div>
+
+  <div class="controls" aria-label="Drowsiness detection controls">
+    <h1>Drowsiness Detection</h1>
+    <label for="username">Enter your name</label>
+    <input type="text" id="username" placeholder="Your name..." autocomplete="off" required />
+    <button id="startBtn" aria-label="Start drowsiness detection">🚘 Start Detection</button>
+    <div id="status" role="alert" aria-live="assertive"></div>
+    <div id="alert" aria-live="assertive" aria-atomic="true"></div>
+  </div>
+</div>
+
+<script>
+  // Wait for face-api models to load and webcam permission
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('overlay');
+  const ctx = canvas.getContext('2d');
+  const startBtn = document.getElementById('startBtn');
+  const usernameInput = document.getElementById('username');
+  const status = document.getElementById('status');
+  const alertBox = document.getElementById('alert');
+
+  let detectionInterval;
+  let modelsLoaded = false;
+
+  // Eye aspect ratio threshold (simple heuristic for closed eyes)
+  const EYE_AR_THRESH = 0.27;
+  // Number of consecutive frames eyes must be below threshold to trigger drowsiness
+  const EYE_AR_CONSEC_FRAMES = 15;
+  let eyeClosedFrames = 0;
+
+  // Load face-api models
+  async function loadModels() {
+    status.textContent = "Loading models...";
+    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.9.2/model/';
+    await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+    await faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL);
+    modelsLoaded = true;
+    status.textContent = "Models loaded! Enter name and start detection.";
+  }
+
+  loadModels();
+
+  // Get user media (webcam)
+  async function startVideo() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      video.srcObject = stream;
+      return new Promise(resolve => {
+        video.onloadedmetadata = () => {
+          resolve();
+        };
+      });
+    } catch (error) {
+      status.textContent = "Error accessing webcam: " + error.message;
+    }
+  }
+
+  // Calculate Eye Aspect Ratio (EAR) based on eye landmarks
+  // EAR formula references 6 points per eye (simplified)
+  function eyeAspectRatio(eye) {
+    function dist(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+    const A = dist(eye[1], eye[5]);
+    const B = dist(eye[2], eye[4]);
+    const C = dist(eye[0], eye[3]);
+    const ear = (A + B) / (2.0 * C);
+    return ear;
+  }
+
+  // Main detection function
+  async function detect() {
+    if (!modelsLoaded) return;
+
+    const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.5 });
+    const result = await faceapi.detectSingleFace(video, options).withFaceLandmarks(true);
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (result) {
+      const resizedResults = faceapi.resizeResults(result, { width: canvas.width, height: canvas.height });
+
+      // Draw bounding box
+      const box = resizedResults.detection.box;
+      ctx.strokeStyle = '#00ffcc';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = '#00ffcc';
+      ctx.shadowBlur = 12;
+      ctx.strokeRect(box.x, box.y, box.width, box.height);
+
+      // Draw landmarks
+      const landmarks = resizedResults.landmarks;
+
+      // Draw eyes polygons
+      const leftEye = landmarks.getLeftEye();
+      const rightEye = landmarks.getRightEye();
+
+      ctx.fillStyle = '#00ffcc55';
+      ctx.beginPath();
+      leftEye.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      rightEye.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+      ctx.closePath();
+      ctx.fill();
+
+      // Calculate EAR for both eyes
+      const leftEAR = eyeAspectRatio(leftEye);
+      const rightEAR = eyeAspectRatio(rightEye);
+      const avgEAR = (leftEAR + rightEAR) / 2;
+
+      // Check if eyes are closed
+      if (avgEAR < EYE_AR_THRESH) {
+        eyeClosedFrames++;
+      } else {
+        eyeClosedFrames = 0;
+        alertBox.textContent = '';
+      }
+
+      // If eyes closed for long enough -> drowsiness alert
+      if (eyeClosedFrames >= EYE_AR_CONSEC_FRAMES) {
+        alertBox.textContent = '⚠️ DROWSINESS DETECTED! Please stay alert!';
+      }
+    } else {
+      status.textContent = "No face detected";
+      alertBox.textContent = '';
+    }
+  }
+
+  // Resize canvas to video size
+  function resizeCanvas() {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+  }
+
+  startBtn.addEventListener('click', async () => {
+    if (!usernameInput.value.trim() || usernameInput.value.trim().length < 2) {
+      status.textContent = "Please enter a valid name (at least 2 characters).";
+      usernameInput.focus();
+      return;
+    }
+    status.textContent = "Starting camera...";
+    await startVideo();
+
+    resizeCanvas();
+    status.textContent = `Welcome, ${usernameInput.value.trim()}! Face detection started.`;
+
+    // Run detection repeatedly every 100ms
+    if (detectionInterval) clearInterval(detectionInterval);
+    detectionInterval = setInterval(detect, 100);
+  });
+
+  // On window resize, adjust canvas
+  window.addEventListener('resize', () => {
+    if (video.videoWidth) {
+      resizeCanvas();
+    }
+  });
+</script>
+
+</body>
+</html>

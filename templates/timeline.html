@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Drowsiness Detection Timeline</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Rajdhani:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Rajdhani:wght@500&display=swap');
+
+    body {
+      margin: 0;
+      padding: 50px 20px;
+      font-family: 'Orbitron', sans-serif;
+      background: linear-gradient(130deg, #0f0c29, #302b63, #24243e);
+      color: #00ffff;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 48px;
+      margin-bottom: 60px;
+      color: #00ffff;
+      text-shadow:
+        0 0 8px #00ffff,
+        0 0 20px #00ffff,
+        0 0 30px #00ffff,
+        0 0 40px #0ff,
+        0 0 50px #0ff,
+        0 0 75px #0ff;
+      animation: zoomIn 1s ease-out;
+    }
+
+    .timeline {
+      position: relative;
+      max-width: 900px;
+      margin: auto;
+      padding: 10px 0;
+    }
+
+    .timeline::after {
+      content: '';
+      position: absolute;
+      width: 4px;
+      background: linear-gradient(180deg, #00ffff 0%, #ff00c8 100%);
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 0 5px #00ffff);
+      border-radius: 2px;
+      animation: pulseLine 3s infinite alternate ease-in-out;
+      z-index: 0;
+    }
+
+    .entry {
+      position: relative;
+      width: 45%;
+      padding: 20px 30px;
+      margin-bottom: 50px;
+      background: rgba(0, 255, 255, 0.07);
+      border-radius: 20px;
+      box-shadow:
+        0 0 8px rgba(0, 255, 255, 0.3),
+        inset 0 0 30px rgba(0, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      border: 1.5px solid rgba(0, 255, 255, 0.3);
+      color: #ccf9ff;
+      font-family: 'Rajdhani', sans-serif;
+      text-shadow: 0 0 5px #00ffff;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      z-index: 1;
+      animation: fadeInUp 0.8s ease-out forwards;
+    }
+
+    .entry:hover {
+      transform: scale(1.05);
+      box-shadow:
+        0 0 25px #00ffff,
+        0 0 40px #ff00c8,
+        inset 0 0 40px #00ffff;
+      border-color: #ff00c8;
+    }
+
+    .entry h3 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      color: #ffcc00;
+      text-shadow:
+        0 0 6px #ffcc00,
+        0 0 15px #ffcc00;
+      font-family: 'Rajdhani', sans-serif;
+      letter-spacing: 1.2px;
+    }
+
+    .entry p {
+      font-size: 17px;
+      color: #e0e0e0;
+      letter-spacing: 0.5px;
+    }
+
+    .left {
+      left: 0;
+      animation-delay: 0.1s;
+    }
+
+    .right {
+      left: 55%;
+      animation-delay: 0.3s;
+    }
+
+    /* Timeline dot with glow and pulse */
+    .entry::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #ffcc00, #ff00c8);
+      border: 3px solid #00ffff;
+      border-radius: 50%;
+      box-shadow:
+        0 0 8px #00ffff,
+        0 0 20px #ff00c8,
+        0 0 35px #00ffff,
+        0 0 40px #ff00c8;
+      animation: pulseDot 2.5s infinite ease-in-out;
+      z-index: 10;
+    }
+
+    .left::before {
+      right: -20px;
+    }
+
+    .right::before {
+      left: -20px;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes zoomIn {
+      from {
+        opacity: 0;
+        transform: scale(0.7);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% {
+        box-shadow:
+          0 0 8px #00ffff,
+          0 0 20px #ff00c8,
+          0 0 35px #00ffff,
+          0 0 40px #ff00c8;
+      }
+      50% {
+        box-shadow:
+          0 0 20px #00ffff,
+          0 0 40px #ff00c8,
+          0 0 55px #00ffff,
+          0 0 60px #ff00c8;
+      }
+    }
+
+    @keyframes pulseLine {
+      0% {
+        filter: drop-shadow(0 0 5px #00ffff);
+      }
+      50% {
+        filter: drop-shadow(0 0 20px #ff00c8);
+      }
+      100% {
+        filter: drop-shadow(0 0 5px #00ffff);
+      }
+    }
+
+    /* Responsive */
+    @media screen and (max-width: 768px) {
+      .timeline::after {
+        left: 30px;
+      }
+
+      .entry {
+        width: 100%;
+        padding-left: 60px;
+        margin-bottom: 30px;
+        left: 0 !important;
+      }
+
+      .entry::before {
+        left: 15px !important;
+        right: auto !important;
+      }
+    }
+
+    /* Buttons styling */
+    .buttons {
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    .buttons button {
+      font-family: 'Rajdhani', sans-serif;
+      padding: 14px 28px;
+      font-size: 18px;
+      margin: 10px;
+      border: none;
+      border-radius: 40px;
+      background: linear-gradient(135deg, #00f0ff, #ff00c8);
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 0 25px #00f0ff, 0 0 40px #ff00c8;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      letter-spacing: 1.2px;
+      user-select: none;
+    }
+
+    .buttons button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 40px #00f0ff, 0 0 60px #ff00c8;
+    }
+
+  </style>
+</head>
+<body>
+  <h1>Drowsiness Detection Timeline</h1>
+  <div class="timeline" id="timeline">
+    <!-- Entries will appear here -->
+  </div>
+
+  <div class="buttons">
+    <button onclick="addEntry('🟢 No drowsiness detected.')">Add Normal</button>
+    <button onclick="addEntry('🔴 Drowsiness alert triggered.')">Add Alert</button>
+  </div>
+
+  <script>
+    let entryCount = 0;
+    const entries = [];
+
+    // Add entry with live updating timestamp element
+    function addEntry(message) {
+      const now = new Date();
+      const side = (entryCount % 2 === 0) ? 'left' : 'right';
+      const timeline = document.getElementById('timeline');
+
+      // Create container div for entry
+      const entry = document.createElement('div');
+      entry.className = `entry ${side}`;
+
+      // Create timestamp element that updates every second
+      const timestampEl = document.createElement('h3');
+      timestampEl.style.color = '#ffcc00';
+      timestampEl.style.fontFamily = "'Rajdhani', sans-serif";
+
+      // Function to update timestamp every second
+      function updateTimestamp() {
+        const now = new Date();
+        timestampEl.textContent = now.toLocaleString();
+      }
+      updateTimestamp(); // initial set
+
+      // Update every second
+      const intervalId = setInterval(updateTimestamp, 1000);
+
+      // Store interval ID so we could clear it later if needed (not strictly necessary here)
+      entries.push(intervalId);
+
+      // Create message paragraph
+      const messageEl = document.createElement('p');
+      messageEl.textContent = message;
+
+      // Append children
+      entry.appendChild(timestampEl);
+      entry.appendChild(messageEl);
+
+      timeline.appendChild(entry);
+      entry.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+      entryCount++;
+    }
+  </script>
+</body>
+</html>

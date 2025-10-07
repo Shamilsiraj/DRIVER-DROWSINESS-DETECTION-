@@ -1,0 +1,55 @@
+# Byte-compiled / optimized / DLL files
+_pycache_/
+*.py[cod]
+*$py.class
+
+# Environment
+.env
+.venv/
+venv/
+ENV/
+env/
+*.env
+
+# Flask instance folder
+instance/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs and debug
+*.log
+
+# Model files
+*.dat
+*.h5
+*.pkl
+*.joblib
+
+# Image and video outputs
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.mp4
+*.avi
+
+# Binaries
+*.exe
+*.so
+
+# Cache
+.cache/
+*.cache
+
+# VS Code / IDE config
+.vscode/
+.idea/
+
+# Static compiled files
+static/*.gz
+static/*.zip
+
+# Dataset files
+datasets/

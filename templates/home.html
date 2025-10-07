@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Driver Drowsiness Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rajdhani:wght@600&display=swap" rel="stylesheet" />
+<style>
+  /* Reset */
+  *, *::before, *::after {
+    margin: 0; padding: 0; box-sizing: border-box;
+  }
+  html, body {
+    height: 100%;
+    font-family: 'Rajdhani', sans-serif;
+    background: linear-gradient(270deg, #121212, #1a1a2e, #16213e, #0f3460);
+    background-size: 800% 800%;
+    animation: gradientShift 25s ease infinite;
+    color: #e0e0e0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  @keyframes gradientShift {
+    0% {background-position:0% 50%;}
+    50% {background-position:100% 50%;}
+    100% {background-position:0% 50%;}
+  }
+
+  /* Container */
+  .container {
+    max-width: 720px;
+    padding: 60px 40px;
+    background: #121212; /* solid dark background for sharpness */
+    border-radius: 20px;
+    box-shadow:
+      0 0 25px rgba(0, 200, 255, 0.3),
+      0 0 40px rgba(255, 0, 200, 0.2);
+    border: 1.5px solid #00c8ff;
+    animation: slideFadeIn 1.4s ease forwards;
+    opacity: 0;
+  }
+  @keyframes slideFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Heading */
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 4rem;
+    color: #00c8ff;
+    text-shadow: 0 0 10px #00c8ffaa;
+    margin-bottom: 20px;
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%, 100% {
+      text-shadow:
+        0 0 10px #00c8ffcc,
+        0 0 20px #00c8ff88,
+        0 0 30px #00c8ff44;
+    }
+    50% {
+      text-shadow:
+        0 0 20px #00c8ffee,
+        0 0 40px #00c8ffbb,
+        0 0 60px #00c8ff88;
+    }
+  }
+
+  /* Subtitle */
+  p {
+    font-size: 1.3rem;
+    margin-bottom: 50px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #80dfff;
+    text-shadow: 0 0 8px #00c8ff66;
+    animation: fadeInText 2s ease forwards;
+    opacity: 0;
+    animation-delay: 1.2s;
+  }
+  @keyframes fadeInText {
+    to { opacity: 1; }
+  }
+
+  /* Buttons container */
+  .btn-group {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 1.2rem;
+    padding: 16px 44px;
+    border-radius: 40px;
+    border: none;
+    cursor: pointer;
+    color: #121212;
+    background: linear-gradient(135deg, #00c8ff, #ff00c8);
+    background-size: 200% 200%;
+    transition: background-position 0.4s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow:
+      0 0 15px #00c8ff99,
+      0 0 25px #ff00c899;
+    user-select: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn:hover, .btn:focus {
+    outline: none;
+    background-position: 100% 50%;
+    transform: scale(1.1);
+    box-shadow:
+      0 0 30px #00c8ffcc,
+      0 0 50px #ff00ccbb;
+  }
+  .btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .container {
+      padding: 40px 25px;
+      width: 90%;
+    }
+    h1 {
+      font-size: 3rem;
+    }
+    p {
+      font-size: 1rem;
+      margin-bottom: 30px;
+    }
+    .btn {
+      font-size: 1rem;
+      padding: 14px 36px;
+    }
+    .btn-group {
+      flex-direction: column;
+      gap: 20px;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="container" role="main">
+    <h1>Driver Drowsiness Detection</h1>
+    <p>⚡ Powered by AI and Computer Vision. Stay safe. Stay awake. Drive smart.</p>
+
+    <nav class="btn-group" aria-label="Primary actions">
+      <a href="/run" class="btn" role="button">🚘 Start Detection</a>
+      <a href="/test" class="btn" role="button">📷 Test Camera</a>
+      <a href="/timeline" class="btn" role="button">📊 View Timeline</a>
+    </nav>
+  </main>
+</body>
+</html>
